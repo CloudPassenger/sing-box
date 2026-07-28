@@ -212,3 +212,5 @@ require (
 replace github.com/sagernet/sing-vmess v0.2.9-0.20261130040717-f97239c0f17e => github.com/CloudPassenger/sing-vmess v0.2.8-0.20261201120700-43fc1c895212
 
 replace github.com/exclavenetwork/sing-shadowquic v0.0.0-20261109112126-ace0c2eed158 => github.com/CloudPassenger/sing-shadowquic v0.0.0-20261109112126-ace0c2eed158
+
+replace github.com/anytls/sing-anytls => github.com/CloudPassenger/sing-anytls v0.0.0-20260728161219-160ca3c98e71
