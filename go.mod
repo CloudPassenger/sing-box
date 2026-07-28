@@ -209,8 +209,12 @@ require (
 	zombiezen.com/go/capnproto2 v2.18.2+incompatible // indirect
 )
 
-replace github.com/sagernet/sing-vmess v0.2.9-0.20261130040717-f97239c0f17e => github.com/CloudPassenger/sing-vmess v0.2.8-0.20261201120700-43fc1c895212
+replace github.com/sagernet/sing-vmess v0.2.9-0.20261130040717-f97239c0f17e => github.com/CloudPassenger/sing-vmess v0.2.8-0.20261201120717-436e004adc8f
 
 replace github.com/exclavenetwork/sing-shadowquic v0.0.0-20261109112126-ace0c2eed158 => github.com/CloudPassenger/sing-shadowquic v0.0.0-20261109112126-ace0c2eed158
 
 replace github.com/anytls/sing-anytls => github.com/CloudPassenger/sing-anytls v0.0.0-20260728161219-160ca3c98e71
+
+replace github.com/sagernet/sing-quic => github.com/CloudPassenger/sing-quic v0.0.0-20261201120638-849268a7ab9c
+
+replace github.com/sagernet/sing-shadowsocks => github.com/CloudPassenger/sing-shadowsocks v0.0.0-20261116130427-2c0f98b6652c
