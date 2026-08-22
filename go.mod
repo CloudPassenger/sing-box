@@ -218,3 +218,5 @@ replace github.com/anytls/sing-anytls => github.com/CloudPassenger/sing-anytls v
 replace github.com/sagernet/sing-quic => github.com/CloudPassenger/sing-quic v0.0.0-20261201120638-849268a7ab9c
 
 replace github.com/sagernet/sing-shadowsocks => github.com/CloudPassenger/sing-shadowsocks v0.0.0-20261116130427-2c0f98b6652c
+
+replace github.com/sagernet/sing-snell => github.com/CloudPassenger/sing-snell v0.0.0-20261201120646-cf0c8f346b71
