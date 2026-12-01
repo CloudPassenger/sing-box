@@ -16,6 +16,16 @@ import (
 	proxyproto "github.com/pires/go-proxyproto"
 )
 
+var (
+	_ N.Dialer                    = (*proxyProtocolDialer)(nil)
+	_ ParallelNetworkDialer       = (*proxyProtocolParallelDialer)(nil)
+	_ ResolveDialer               = (*proxyProtocolResolveDialer)(nil)
+	_ PacketDialerWithDestination = (*proxyProtocolResolveDialer)(nil)
+	_ ResolveDialer               = (*proxyProtocolParallelResolveDialer)(nil)
+	_ ParallelNetworkDialer       = (*proxyProtocolParallelResolveDialer)(nil)
+	_ PacketDialerWithDestination = (*proxyProtocolParallelResolveDialer)(nil)
+)
+
 type upstreamDialer interface {
 	Upstream() any
 }
@@ -30,14 +40,27 @@ func wrapProxyProtocolDialer(dialer N.Dialer, version option.ProxyProtocolVersio
 		dialer:  dialer,
 		version: byte(version),
 	}
-	if parallelResolveDialer, isParallelResolve := dialer.(ParallelInterfaceResolveDialer); isParallelResolve {
-		return &proxyProtocolParallelResolveDialer{proxyProtocolResolveDialer{base, parallelResolveDialer}, parallelResolveDialer}
-	}
-	if parallelDialer, isParallel := dialer.(ParallelInterfaceDialer); isParallel {
+	if parallelDialer, isParallel := dialer.(ParallelNetworkDialer); isParallel {
+		if resolveDialer, isResolve := dialer.(ResolveDialer); isResolve {
+			packetDialer, _ := resolveDialer.(PacketDialerWithDestination)
+			return &proxyProtocolParallelResolveDialer{
+				proxyProtocolResolveDialer: proxyProtocolResolveDialer{
+					proxyProtocolDialer: base,
+					resolveDialer:       resolveDialer,
+					packetDialer:        packetDialer,
+				},
+				parallelDialer: parallelDialer,
+			}
+		}
 		return &proxyProtocolParallelDialer{proxyProtocolDialer: base, parallelDialer: parallelDialer}
 	}
 	if resolveDialer, isResolve := dialer.(ResolveDialer); isResolve {
-		return &proxyProtocolResolveDialer{proxyProtocolDialer: base, resolveDialer: resolveDialer}
+		packetDialer, _ := resolveDialer.(PacketDialerWithDestination)
+		return &proxyProtocolResolveDialer{
+			proxyProtocolDialer: base,
+			resolveDialer:       resolveDialer,
+			packetDialer:        packetDialer,
+		}
 	}
 	return &base
 }
@@ -63,45 +86,54 @@ func (d *proxyProtocolDialer) Upstream() any {
 
 type proxyProtocolParallelDialer struct {
 	proxyProtocolDialer
-	parallelDialer ParallelInterfaceDialer
+	parallelDialer ParallelNetworkDialer
 }
 
-func (d *proxyProtocolParallelDialer) DialParallelInterface(ctx context.Context, network string, destination M.Socksaddr, strategy *C.NetworkStrategy, interfaceType []C.InterfaceType, fallbackInterfaceType []C.InterfaceType, fallbackDelay time.Duration) (net.Conn, error) {
-	conn, err := d.parallelDialer.DialParallelInterface(ctx, network, destination, strategy, interfaceType, fallbackInterfaceType, fallbackDelay)
+func (d *proxyProtocolParallelDialer) DialParallelNetwork(ctx context.Context, network string, destination M.Socksaddr, destinationAddresses []netip.Addr, strategy *C.NetworkStrategy, fallbackDelay time.Duration) (net.Conn, error) {
+	conn, err := d.parallelDialer.DialParallelNetwork(ctx, network, destination, destinationAddresses, strategy, fallbackDelay)
 	if err != nil {
 		return nil, err
 	}
 	return writeProxyProtocolHeader(ctx, conn, network, destination, d.version)
 }
 
-func (d *proxyProtocolParallelDialer) ListenSerialInterfacePacket(ctx context.Context, destination M.Socksaddr, strategy *C.NetworkStrategy, interfaceType []C.InterfaceType, fallbackInterfaceType []C.InterfaceType, fallbackDelay time.Duration) (net.PacketConn, error) {
-	return d.parallelDialer.ListenSerialInterfacePacket(ctx, destination, strategy, interfaceType, fallbackInterfaceType, fallbackDelay)
+func (d *proxyProtocolParallelDialer) ListenSerialNetworkPacket(ctx context.Context, destination M.Socksaddr, destinationAddresses []netip.Addr, strategy *C.NetworkStrategy) (net.PacketConn, netip.Addr, error) {
+	return d.parallelDialer.ListenSerialNetworkPacket(ctx, destination, destinationAddresses, strategy)
 }
 
 type proxyProtocolResolveDialer struct {
 	proxyProtocolDialer
 	resolveDialer ResolveDialer
+	packetDialer  PacketDialerWithDestination
 }
 
 func (d *proxyProtocolResolveDialer) QueryOptions() adapter.DNSQueryOptions {
 	return d.resolveDialer.QueryOptions()
 }
 
-type proxyProtocolParallelResolveDialer struct {
-	proxyProtocolResolveDialer
-	parallelResolveDialer ParallelInterfaceResolveDialer
+func (d *proxyProtocolResolveDialer) ListenPacketWithDestination(ctx context.Context, destination M.Socksaddr) (net.PacketConn, netip.Addr, error) {
+	if d.packetDialer == nil {
+		conn, err := d.resolveDialer.ListenPacket(ctx, destination)
+		return conn, netip.Addr{}, err
+	}
+	return d.packetDialer.ListenPacketWithDestination(ctx, destination)
 }
 
-func (d *proxyProtocolParallelResolveDialer) DialParallelInterface(ctx context.Context, network string, destination M.Socksaddr, strategy *C.NetworkStrategy, interfaceType []C.InterfaceType, fallbackInterfaceType []C.InterfaceType, fallbackDelay time.Duration) (net.Conn, error) {
-	conn, err := d.parallelResolveDialer.DialParallelInterface(ctx, network, destination, strategy, interfaceType, fallbackInterfaceType, fallbackDelay)
+type proxyProtocolParallelResolveDialer struct {
+	proxyProtocolResolveDialer
+	parallelDialer ParallelNetworkDialer
+}
+
+func (d *proxyProtocolParallelResolveDialer) DialParallelNetwork(ctx context.Context, network string, destination M.Socksaddr, destinationAddresses []netip.Addr, strategy *C.NetworkStrategy, fallbackDelay time.Duration) (net.Conn, error) {
+	conn, err := d.parallelDialer.DialParallelNetwork(ctx, network, destination, destinationAddresses, strategy, fallbackDelay)
 	if err != nil {
 		return nil, err
 	}
 	return writeProxyProtocolHeader(ctx, conn, network, destination, d.version)
 }
 
-func (d *proxyProtocolParallelResolveDialer) ListenSerialInterfacePacket(ctx context.Context, destination M.Socksaddr, strategy *C.NetworkStrategy, interfaceType []C.InterfaceType, fallbackInterfaceType []C.InterfaceType, fallbackDelay time.Duration) (net.PacketConn, error) {
-	return d.parallelResolveDialer.ListenSerialInterfacePacket(ctx, destination, strategy, interfaceType, fallbackInterfaceType, fallbackDelay)
+func (d *proxyProtocolParallelResolveDialer) ListenSerialNetworkPacket(ctx context.Context, destination M.Socksaddr, destinationAddresses []netip.Addr, strategy *C.NetworkStrategy) (net.PacketConn, netip.Addr, error) {
+	return d.parallelDialer.ListenSerialNetworkPacket(ctx, destination, destinationAddresses, strategy)
 }
 
 func writeProxyProtocolHeader(ctx context.Context, conn net.Conn, network string, destination M.Socksaddr, version byte) (net.Conn, error) {
