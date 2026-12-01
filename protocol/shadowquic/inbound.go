@@ -13,6 +13,7 @@ import (
 	"github.com/sagernet/sing-box/common/dialer"
 	"github.com/sagernet/sing-box/common/listener"
 	"github.com/sagernet/sing-box/common/tls"
+	"github.com/sagernet/sing-box/common/usermanager"
 	C "github.com/sagernet/sing-box/constant"
 	"github.com/sagernet/sing-box/log"
 	"github.com/sagernet/sing-box/option"
@@ -51,14 +52,15 @@ func RegisterInbound(registry *inbound.Registry) {
 
 type Inbound struct {
 	inbound.Adapter
-	ctx        context.Context
-	router     adapter.ConnectionRouterEx
-	logger     log.ContextLogger
-	listener   *listener.Listener
-	udpTimeout time.Duration
-	quicConfig quic.Config
-	tlsConfig  jlstls.Config
-	users      atomic.Pointer[jlstls.Config]
+	ctx         context.Context
+	router      adapter.ConnectionRouterEx
+	logger      log.ContextLogger
+	listener    *listener.Listener
+	udpTimeout  time.Duration
+	quicConfig  quic.Config
+	tlsConfig   jlstls.Config
+	users       atomic.Pointer[jlstls.Config]
+	userManager *usermanager.Manager[option.ShadowQUICUser]
 }
 
 func NewInbound(ctx context.Context, router adapter.Router, logger log.ContextLogger, tag string, options option.ShadowQUICInboundOptions) (adapter.Inbound, error) {
@@ -119,34 +121,14 @@ func NewInbound(ctx context.Context, router adapter.Router, logger log.ContextLo
 	if h.udpTimeout == 0 {
 		h.udpTimeout = C.UDPTimeout
 	}
-	config, err := h.prepareUsers(options.Users)
+	err = h.initializeUserManager(ctx, options.Users)
 	if err != nil {
 		return nil, err
 	}
-	h.users.Store(config)
 	h.tlsConfig.GetConfigForClient = func(*jlstls.ClientHelloInfo) (*jlstls.Config, error) {
 		return h.users.Load(), nil
 	}
 	return h, nil
-}
-
-func (h *Inbound) prepareUsers(users []option.ShadowQUICUser) (*jlstls.Config, error) {
-	credentials := make([]jlstls.JLSUser, 0, len(users))
-	names := make(map[string]struct{}, len(users))
-	for index, user := range users {
-		if user.Username == "" || user.Password == "" {
-			return nil, E.New("ShadowQUIC user #", index+1, " requires username and password")
-		}
-		if _, loaded := names[user.Username]; loaded {
-			return nil, E.New("duplicate ShadowQUIC username: ", user.Username)
-		}
-		names[user.Username] = struct{}{}
-		credentials = append(credentials, jlstls.JLSUser{Username: user.Username, Password: user.Password})
-	}
-	config := h.tlsConfig.Clone()
-	config.GetConfigForClient = nil
-	config.JLSConfig = &jlstls.JLSConfig{Enable: true, ServerName: h.tlsConfig.JLSConfig.ServerName, Users: credentials}
-	return config, nil
 }
 
 func (h *Inbound) Start(stage adapter.StartStage, scope *adapter.Scope) error {
