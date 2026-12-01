@@ -207,3 +207,5 @@ require (
 	lukechampine.com/blake3 v1.3.0 // indirect
 	zombiezen.com/go/capnproto2 v2.18.2+incompatible // indirect
 )
+
+replace github.com/exclavenetwork/sing-shadowquic v0.0.0-20261109112126-ace0c2eed158 => github.com/CloudPassenger/sing-shadowquic v0.0.0-20261109112126-ace0c2eed158
