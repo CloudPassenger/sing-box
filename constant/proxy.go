@@ -22,6 +22,7 @@ const (
 	TypeSSH                = "ssh"
 	TypeShadowTLS          = "shadowtls"
 	TypeAnyTLS             = "anytls"
+	TypeShadowQUIC         = "shadowquic"
 	TypeShadowsocksR       = "shadowsocksr"
 	TypeVLESS              = "vless"
 	TypeTUIC               = "tuic"
@@ -92,6 +93,8 @@ func ProxyDisplayName(proxyType string) string {
 		return "SSH"
 	case TypeShadowTLS:
 		return "ShadowTLS"
+	case TypeShadowQUIC:
+		return "ShadowQUIC"
 	case TypeShadowsocksR:
 		return "ShadowsocksR"
 	case TypeVLESS:

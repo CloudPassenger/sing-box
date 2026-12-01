@@ -28,6 +28,7 @@
 | `hysteria`    | [Hysteria](./hysteria/)       | :material-close: |
 | `shadowtls`   | [ShadowTLS](./shadowtls/)     | TCP              |
 | `tuic`        | [TUIC](./tuic/)               | :material-close: |
+| `shadowquic`  | [ShadowQUIC](./shadowquic/)   | :material-close: |
 | `hysteria2`   | [Hysteria2](./hysteria2/)     | :material-close: |
 | `vless`       | [VLESS](./vless/)             | TCP              |
 | `anytls`      | [AnyTLS](./anytls/)           | TCP              |
