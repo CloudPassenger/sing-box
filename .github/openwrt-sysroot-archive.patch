@@ -1,0 +1,25 @@
+diff --git a/src/get-openwrt.sh b/src/get-openwrt.sh
+--- a/src/get-openwrt.sh
++++ b/src/get-openwrt.sh
+@@ -37,13 +37,18 @@
+ else
+   SDK_PATH=openwrt-$path_suffix-$release-${target}_gcc-${gcc_ver}_${abi}.Linux-x86_64
+ fi
+-SDK_URL=https://downloads.openwrt.org/releases/$release/targets/$target/$subtarget/$SDK_PATH.tar.$tarball_suffix
++# The pinned 23.05.5 toolchains are available on the official archive.
++openwrt_host=downloads.openwrt.org
++if [ "$release" = 23.05.5 ]; then
++  openwrt_host=archive.openwrt.org
++fi
++SDK_URL=https://$openwrt_host/releases/$release/targets/$target/$subtarget/$SDK_PATH.tar.$tarball_suffix
+ rm -rf $SDK_PATH
+ if [ $tarball_suffix = xz ]; then
+-  curl $SDK_URL | tar xJf -
++  curl -fLsS "$SDK_URL" | tar xJf -
+ elif [ $tarball_suffix = zst ]; then
+-  curl $SDK_URL | tar --zstd -xf -
++  curl -fLsS "$SDK_URL" | tar --zstd -xf -
+ fi
+ 
+ full_root=toolchain-*_gcc-${gcc_ver}_${abi}
+ 
