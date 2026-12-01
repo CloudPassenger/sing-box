@@ -24,3 +24,5 @@
 - `alpn`：默认使用 `h3`。客户端与服务端必须至少有一个相同的 ALPN 值。
 
 套接字设置参阅[监听字段](/zh/configuration/shared/listen/)。服务端支持通过原生 QUIC 数据报或 QUIC 流中继 UDP。不支持 0-RTT 早期数据、SunnyQUIC 或通过 ShadowQUIC 协议本身管理用户。
+
+在 superpower 版本中，节点可通过托管用户 API 新增用户、更新密码、删除用户或替换整个用户列表，无需重启入站。`username` 是稳定的用户 ID。更新仅影响后续认证，不会断开已认证的会话。
