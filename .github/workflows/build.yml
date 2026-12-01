@@ -205,6 +205,7 @@ jobs:
           set -xeuo pipefail
           cd ~/cronet-go
           if [[ "${{ matrix.variant }}" == "musl" ]]; then
+            git -C naiveproxy apply "$GITHUB_WORKSPACE/.github/openwrt-sysroot-archive.patch"
             go run ./cmd/build-naive --target=linux/${{ matrix.arch }} --libc=musl download-toolchain
           else
             go run ./cmd/build-naive --target=linux/${{ matrix.arch }} download-toolchain

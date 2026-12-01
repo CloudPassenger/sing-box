@@ -101,6 +101,7 @@ jobs:
         run: |
           set -xeuo pipefail
           cd ~/cronet-go
+          git -C naiveproxy apply "$GITHUB_WORKSPACE/.github/openwrt-sysroot-archive.patch"
           go run ./cmd/build-naive --target=linux/${{ matrix.arch }} --libc=musl download-toolchain
       - name: Set version
         run: |
