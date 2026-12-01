@@ -199,4 +199,4 @@ require (
 	zombiezen.com/go/capnproto2 v2.18.2+incompatible // indirect
 )
 
-replace github.com/sagernet/sing-vmess v0.2.9-0.20261130040717-f97239c0f17e => github.com/CloudPassenger/sing-vmess v0.2.9-0.20261201120700-43fc1c895212
+replace github.com/sagernet/sing-vmess v0.2.9-0.20261130040717-f97239c0f17e => github.com/CloudPassenger/sing-vmess v0.2.8-0.20261201120700-43fc1c895212
