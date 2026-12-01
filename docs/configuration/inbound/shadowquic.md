@@ -24,3 +24,5 @@ Requires a build with `with_quic`. The inbound listens on UDP and relays TCP and
 - `alpn`: Defaults to `h3`. The client and server must share at least one value.
 
 See [listen fields](/configuration/shared/listen/) for socket options. The server accepts both native QUIC datagrams and UDP over QUIC streams. Early data (0-RTT), SunnyQUIC and in-band user administration are not supported.
+
+In the superpower build, the node's managed-user API can add, rotate, delete or replace users without restarting the inbound. The `username` is the stable user ID. Updates apply to new authentication and do not disconnect already authenticated sessions.
