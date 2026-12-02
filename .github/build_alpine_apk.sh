@@ -65,12 +65,17 @@ to_apk_version() {
 	local version="$1"
 	# The upstream half may itself be a pre-release, as in
 	# 1.14.0-beta.17-superpower-0.3.0-beta.1, and Alpine accepts one pre-release
-	# suffix followed by _p in exactly that order.
-	if [[ "$version" =~ ^([0-9]+(\.[0-9]+)*(-[a-z]+\.[0-9]+)?)-superpower-([0-9]+\.[0-9]+\.[0-9]+(-[a-z]+\.[0-9]+)?)$ ]]; then
+	# suffix followed by _p in exactly that order. Snapshot builds after a fork
+	# release append the short commit, which becomes a trailing _git suffix.
+	if [[ "$version" =~ ^([0-9]+(\.[0-9]+)*(-[a-z]+\.[0-9]+)?)-superpower-([0-9]+\.[0-9]+\.[0-9]+(-[a-z]+\.[0-9]+)?)(-[0-9a-f]+)?$ ]]; then
 		local upstream_version="${BASH_REMATCH[1]}"
 		local fork_version="${BASH_REMATCH[4]}"
+		local snapshot=""
+		if [[ -n "${BASH_REMATCH[6]}" ]]; then
+			snapshot="_git$(get_git_timestamp)"
+		fi
 		upstream_version=$(echo "$upstream_version" | sed -E 's/-([a-z]+)\.([0-9]+)/_\1\2/')
-		echo "${upstream_version}_p$(normalize_patch_suffix "$fork_version")-r0"
+		echo "${upstream_version}_p$(normalize_patch_suffix "$fork_version")${snapshot}-r0"
 		return
 	fi
 	# Snapshot builds off a branch carry the short commit instead of a fork
@@ -98,6 +103,7 @@ to_apk_version() {
 #   1.13.0-rc.3                            -> 1.13.0_rc3-r0
 #   1.13.6-superpower-0.1.0                -> 1.13.6_p000001000999-r0
 #   1.14.0-beta.17-superpower-0.3.0-beta.1 -> 1.14.0_beta17_p000003000001-r0
+#   1.14.7-superpower-0.5.0-b821e610       -> 1.14.7_p000005000999_git20261202130000-r0
 #   1.13.6-superpower-bc1d840d             -> 1.13.6_git20260409123456-r0
 #   1.13.0                                 -> 1.13.0-r0
 APK_VERSION=$(to_apk_version "$VERSION")
