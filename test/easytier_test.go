@@ -17,7 +17,6 @@ import (
 	"github.com/sagernet/sing-box/option"
 	"github.com/sagernet/sing-tun"
 	"github.com/sagernet/sing-tun/gtcpip/header"
-	"github.com/sagernet/sing/common/json/badoption"
 	M "github.com/sagernet/sing/common/metadata"
 
 	"github.com/stretchr/testify/require"
@@ -30,16 +29,13 @@ var (
 
 func TestEasyTierEndpoint(t *testing.T) {
 	listener := fmt.Sprintf("tcp://127.0.0.1:%d", reserveOpenVPNTCPPort(t))
-	// No public STUN servers, the test stays on loopback.
-	noServers := badoption.Listable[string]{}
 	endpointOptions := func(addresses []netip.Prefix) *option.EasyTierEndpointOptions {
 		return &option.EasyTierEndpointOptions{
-			NetworkName:    "sing-box-test",
-			NetworkSecret:  "secret",
-			Address:        addresses,
-			STUNServers:    &noServers,
-			STUNServersV6:  &noServers,
-			TCPSTUNServers: &noServers,
+			NetworkName:   "sing-box-test",
+			NetworkSecret: "secret",
+			Address:       addresses,
+			// No public STUN servers, the test stays on loopback.
+			DisableSTUN: true,
 		}
 	}
 	serverOptions := endpointOptions(easyTierServerAddresses)

@@ -5,7 +5,6 @@ import (
 	"testing"
 
 	"github.com/sagernet/sing-box/option"
-	"github.com/sagernet/sing/common/json/badoption"
 
 	"github.com/stretchr/testify/require"
 )
@@ -32,14 +31,13 @@ func TestParseAddresses(t *testing.T) {
 
 func TestBuildConfig(t *testing.T) {
 	t.Parallel()
-	noServers := badoption.Listable[string]{}
 	config, err := buildConfig(option.EasyTierEndpointOptions{
 		NetworkName:   "office",
 		NetworkSecret: `se"cret`,
 		Hostname:      "node",
 		Listeners:     []string{"udp://0.0.0.0:11010"},
 		Peers:         []string{"tcp://198.51.100.1:11010"},
-		STUNServers:   &noServers,
+		DisableSTUN:   true,
 	}, []netip.Prefix{netip.MustParsePrefix("10.144.0.1/24"), netip.MustParsePrefix("fd00::1/64")}, DefaultMTU)
 	require.NoError(t, err)
 	require.Equal(t, `hostname = "node"
@@ -47,6 +45,8 @@ ipv4 = "10.144.0.1/24"
 ipv6 = "fd00::1/64"
 listeners = ["udp://0.0.0.0:11010"]
 stun_servers = []
+stun_servers_v6 = []
+tcp_stun_servers = []
 
 [network_identity]
 network_name = "office"

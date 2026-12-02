@@ -20,6 +20,7 @@ EasyTier 内核以 WebAssembly 形式内嵌并运行在 sing-box 中，不需要
   "stun_servers": [],
   "stun_servers_v6": [],
   "tcp_stun_servers": [],
+  "disable_stun": false,
   "disable_p2p": false,
   "disable_encryption": false,
   "encryption_algorithm": "",
@@ -84,19 +85,25 @@ EasyTier 网络密钥。
 
 用于 IPv4 NAT 穿透的 UDP STUN 服务器。
 
-默认使用 EasyTier 内核内置的公共服务器。设为空列表以禁用。
+默认使用 EasyTier 内核内置的公共服务器。
 
 ### stun_servers_v6
 
 用于 IPv6 NAT 穿透的 UDP STUN 服务器。
 
-默认使用 EasyTier 内核内置的公共服务器。设为空列表以禁用。
+默认使用 EasyTier 内核内置的公共服务器。
 
 ### tcp_stun_servers
 
 用于 NAT 穿透的 TCP STUN 服务器。
 
-默认使用 EasyTier 内核内置的公共服务器。设为空列表以禁用。
+默认使用 EasyTier 内核内置的公共服务器。
+
+### disable_stun
+
+不使用任何 STUN 服务器，包括 EasyTier 内核内置的公共服务器。
+
+与 `stun_servers`、`stun_servers_v6` 和 `tcp_stun_servers` 冲突。
 
 ### disable_p2p
 

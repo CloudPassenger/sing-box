@@ -80,17 +80,20 @@ func buildConfig(options option.EasyTierEndpointOptions, addresses []netip.Prefi
 	// An absent listeners key makes the core open its default listeners. Listable
 	// marshals a single item as a plain string, so encode a plain slice instead.
 	writeField(&builder, "listeners", quote(append([]string{}, options.Listeners...)))
-	// Unset keeps the public servers of the core; an empty list disables them.
+	if options.DisableSTUN && (len(options.STUNServers) > 0 || len(options.STUNServersV6) > 0 || len(options.TCPSTUNServers) > 0) {
+		return "", E.New("disable_stun conflicts with STUN servers")
+	}
+	// Absent keys keep the public servers of the core; empty lists disable them.
 	for _, field := range []struct {
 		key     string
-		servers *badoption.Listable[string]
+		servers badoption.Listable[string]
 	}{
 		{"stun_servers", options.STUNServers},
 		{"stun_servers_v6", options.STUNServersV6},
 		{"tcp_stun_servers", options.TCPSTUNServers},
 	} {
-		if field.servers != nil {
-			writeField(&builder, field.key, quote(append([]string{}, *field.servers...)))
+		if options.DisableSTUN || len(field.servers) > 0 {
+			writeField(&builder, field.key, quote(append([]string{}, field.servers...)))
 		}
 	}
 	builder.WriteString("\n[network_identity]\n")
