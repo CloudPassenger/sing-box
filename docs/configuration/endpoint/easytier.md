@@ -24,6 +24,7 @@ The EasyTier core is embedded as WebAssembly and runs inside sing-box, so no ext
   "stun_servers": [],
   "stun_servers_v6": [],
   "tcp_stun_servers": [],
+  "disable_stun": false,
   "disable_p2p": false,
   "disable_encryption": false,
   "encryption_algorithm": "",
@@ -88,19 +89,25 @@ Listener sockets do not use the dial fields.
 
 UDP STUN servers used for NAT traversal over IPv4.
 
-The public servers of the EasyTier core are used by default. An empty list disables them.
+The public servers of the EasyTier core are used by default.
 
 ### stun_servers_v6
 
 UDP STUN servers used for NAT traversal over IPv6.
 
-The public servers of the EasyTier core are used by default. An empty list disables them.
+The public servers of the EasyTier core are used by default.
 
 ### tcp_stun_servers
 
 TCP STUN servers used for NAT traversal.
 
-The public servers of the EasyTier core are used by default. An empty list disables them.
+The public servers of the EasyTier core are used by default.
+
+### disable_stun
+
+Do not use any STUN server, including the public servers of the EasyTier core.
+
+Conflicts with `stun_servers`, `stun_servers_v6` and `tcp_stun_servers`.
 
 ### disable_p2p
 

@@ -21,9 +21,10 @@ type EasyTierEndpointOptions struct {
 	Address             badoption.Listable[netip.Prefix] `json:"address,omitempty"`
 	Peers               badoption.Listable[string]       `json:"peers,omitempty"`
 	Listeners           badoption.Listable[string]       `json:"listeners,omitempty"`
-	STUNServers         *badoption.Listable[string]      `json:"stun_servers,omitempty"`
-	STUNServersV6       *badoption.Listable[string]      `json:"stun_servers_v6,omitempty"`
-	TCPSTUNServers      *badoption.Listable[string]      `json:"tcp_stun_servers,omitempty"`
+	STUNServers         badoption.Listable[string]       `json:"stun_servers,omitempty"`
+	STUNServersV6       badoption.Listable[string]       `json:"stun_servers_v6,omitempty"`
+	TCPSTUNServers      badoption.Listable[string]       `json:"tcp_stun_servers,omitempty"`
+	DisableSTUN         bool                             `json:"disable_stun,omitempty"`
 	DisableP2P          bool                             `json:"disable_p2p,omitempty"`
 	DisableEncryption   bool                             `json:"disable_encryption,omitempty"`
 	EncryptionAlgorithm string                           `json:"encryption_algorithm,omitempty"`
