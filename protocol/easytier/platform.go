@@ -335,7 +335,7 @@ type logWriter struct {
 }
 
 func (w logWriter) Write(content []byte) (int, error) {
-	for _, line := range strings.Split(strings.TrimRight(string(content), "\r\n"), "\n") {
+	for line := range strings.SplitSeq(strings.TrimRight(string(content), "\r\n"), "\n") {
 		if line != "" {
 			w.logger.Debug(line)
 		}
