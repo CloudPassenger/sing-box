@@ -62,4 +62,10 @@ disable_p2p = false
 `, config)
 	_, err = buildConfig(option.EasyTierEndpointOptions{NetworkName: "office"}, nil, DefaultMTU)
 	require.Error(t, err)
+	for _, uri := range []string{"ws://198.51.100.1:11011", "wss://198.51.100.1:11012", "quic://198.51.100.1:11012", "wg://198.51.100.1:11011", "txt://peer.example.com", "198.51.100.1:11010", " tcp://198.51.100.1:11010"} {
+		_, err = buildConfig(option.EasyTierEndpointOptions{NetworkName: "office", Peers: []string{uri}}, nil, DefaultMTU)
+		require.Error(t, err, uri)
+		_, err = buildConfig(option.EasyTierEndpointOptions{NetworkName: "office", Listeners: []string{uri}}, nil, DefaultMTU)
+		require.Error(t, err, uri)
+	}
 }

@@ -58,8 +58,14 @@ func buildConfig(options option.EasyTierEndpointOptions, addresses []netip.Prefi
 		return "", E.New("at least one of peers or listeners is required")
 	}
 	for _, uri := range append(append([]string(nil), options.Peers...), options.Listeners...) {
-		if uri == "" || strings.TrimSpace(uri) != uri {
+		scheme, _, found := strings.Cut(uri, "://")
+		if !found || strings.TrimSpace(uri) != uri {
 			return "", E.New("invalid peer or listener URL: ", quote(uri))
+		}
+		// The embedded core has no WebSocket, QUIC or WireGuard transport; it would
+		// skip such listeners and retry such peers without reporting an error.
+		if !strings.EqualFold(scheme, "tcp") && !strings.EqualFold(scheme, "udp") {
+			return "", E.New("unsupported peer or listener URL: ", quote(uri), ", only tcp:// and udp:// are supported")
 		}
 	}
 	hostname := options.Hostname

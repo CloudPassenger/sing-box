@@ -69,13 +69,15 @@ Addresses are static, DHCP is not supported. Peers can only reach each other ove
 
 Peer URLs to connect to, for example `tcp://198.51.100.1:11010` or `udp://peer.example.com:11010`.
 
-Domain names, including `txt://` and `srv://` discovery URLs, are resolved through the sing-box DNS router, see `domain_resolver` in [Dial Fields](/configuration/shared/dial/).
+Only `tcp://` and `udp://` are supported. The embedded EasyTier core does not include the `ws`, `wss`, `quic` and `wg` transports; peers that only use them can still be reached through a relay peer that also accepts `tcp` or `udp`.
+
+Domain names are resolved through the sing-box DNS router, see `domain_resolver` in [Dial Fields](/configuration/shared/dial/).
 
 At least one of `peers` and `listeners` is required.
 
 ### listeners
 
-Listener URLs accepting other peers, for example `tcp://0.0.0.0:11010`.
+Listener URLs accepting other peers, for example `tcp://0.0.0.0:11010`. Only `tcp://` and `udp://` are supported.
 
 No listener is opened by default.
 
