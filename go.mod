@@ -13,6 +13,7 @@ require (
 	github.com/cretz/bine v0.2.0
 	github.com/database64128/tfo-go/v2 v2.4.2
 	github.com/dblohm7/wingoes v0.0.0-20240119213807-a09d6be7affa
+	github.com/easytier/easytier/easytier-go v0.0.0-20261202110951-42f076f2b1e5
 	github.com/exclavenetwork/sing-shadowquic v0.0.0-20261109112126-ace0c2eed158
 	github.com/go-chi/chi/v5 v5.2.5
 	github.com/go-chi/render v1.0.3
@@ -142,6 +143,7 @@ require (
 	github.com/metacubex/mlkem v0.1.0 // indirect
 	// Keep the BSD-licensed revision; v0.2.0 is GPL-3.0-only.
 	github.com/metacubex/randv2 v0.2.1-0.20260726125100-81aa96a9b1a5 // indirect
+	github.com/metacubex/wazero v0.0.0-20260628025728-9ae6bdcf2a7d // indirect
 	github.com/mitchellh/go-ps v1.0.0 // indirect
 	github.com/philhofer/fwd v1.2.0 // indirect
 	github.com/pierrec/lz4/v4 v4.1.26 // indirect
