@@ -4,10 +4,6 @@
 
 The EasyTier core is embedded as WebAssembly and runs inside sing-box, so no external `easytier-core` process is required.
 
-!!! quote ""
-
-    EasyTier is not included by default, see [Installation](/installation/build-from-source/#build-tags).
-
 ## Structure
 
 ```json

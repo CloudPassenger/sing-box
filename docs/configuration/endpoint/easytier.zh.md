@@ -4,10 +4,6 @@
 
 EasyTier 内核以 WebAssembly 形式内嵌并运行在 sing-box 中，不需要外部 `easytier-core` 进程。
 
-!!! quote ""
-
-    默认安装不包含 EasyTier，参阅 [安装](/zh/installation/build-from-source/#构建标记)。
-
 ## 结构
 
 ```json
