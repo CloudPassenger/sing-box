@@ -73,13 +73,15 @@ EasyTier 网络密钥。
 
 要连接的节点 URL，例如 `tcp://198.51.100.1:11010` 或 `udp://peer.example.com:11010`。
 
-域名（包括 `txt://` 和 `srv://` 发现 URL）通过 sing-box DNS 路由解析，参阅 [拨号字段](/zh/configuration/shared/dial/) 中的 `domain_resolver`。
+仅支持 `tcp://` 和 `udp://`。内嵌的 EasyTier 内核不包含 `ws`、`wss`、`quic` 和 `wg` 传输；只使用这些传输的节点，仍可经同时接受 `tcp` 或 `udp` 的节点中继访问。
+
+域名通过 sing-box DNS 路由解析，参阅 [拨号字段](/zh/configuration/shared/dial/) 中的 `domain_resolver`。
 
 `peers` 与 `listeners` 至少需要设置一项。
 
 ### listeners
 
-接受其他节点连接的监听 URL，例如 `tcp://0.0.0.0:11010`。
+接受其他节点连接的监听 URL，例如 `tcp://0.0.0.0:11010`。仅支持 `tcp://` 和 `udp://`。
 
 默认不开启监听。
 
