@@ -3841,6 +3841,9 @@
                 }
               ]
             },
+            "disable_stun": {
+              "type": "boolean"
+            },
             "disable_p2p": {
               "type": "boolean"
             },
